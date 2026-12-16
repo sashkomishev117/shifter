@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shifter — Log In</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        if (localStorage.getItem('shifter_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 flex items-center justify-center min-h-screen p-6 transition-colors">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex justify-end mb-2">
+            <button type="button" onclick="toggleShifterTheme()" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="dark:hidden">Dark Mode</span>
+                <span class="hidden dark:inline">Light Mode</span>
+            </button>
+        </div>
+
+        <div class="text-center mb-6">
+            <span class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Shifter</span>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in to view your schedule</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/70 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-medium">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Username</label>
+                <input type="text" name="username" required autofocus class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password</label>
+                <input type="password" name="password" required class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+                Log In
+            </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+            <div>Setting up a new cafe or business? <a href="{% url 'signup' %}" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Create Workspace</a></div>
+            <div><a href="{% url 'kiosk_clock' %}" class="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">Open Entrance Kiosk Clock-In →</a></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleShifterTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('shifter_theme', isDark ? 'dark' : 'light');
+        }
+    </script>
+</body>
+</html>

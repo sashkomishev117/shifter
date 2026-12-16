@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shifter — Team & Roles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+        if (localStorage.getItem('shifter_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+
+    <!-- Top Navbar -->
+    <nav class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'weekly_schedule' %}" class="text-xl font-bold text-indigo-600 dark:text-indigo-400">Shifter</a>
+            <span class="text-sm bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full font-medium">{{ location.name }}</span>
+            <div class="flex gap-1 ml-2">
+                <a href="{% url 'weekly_schedule' %}" class="px-3 py-1.5 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Schedule</a>
+                <a href="{% url 'team_management' %}" class="px-3 py-1.5 text-sm font-semibold rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">Team & Roles</a>
+            </div>
+        </div>
+        <div class="flex gap-3 items-center">
+            <button type="button" onclick="toggleShifterTheme()" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span class="dark:hidden">Dark Mode</span>
+                <span class="hidden dark:inline">Light Mode</span>
+            </button>
+            <a href="{% url 'kiosk_clock' %}" class="px-4 py-2 text-sm font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                Open Kiosk Clock-In
+            </a>
+            <a href="{% url 'logout' %}" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                Log Out
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6 space-y-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-sm font-medium">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Add New Staff Member -->
+        <section class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 mb-4">Add Staff Member</h2>
+            <form method="POST" class="grid grid-cols-1 md:grid-cols-7 gap-3 items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_employee">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">First Name</label>
+                    <input type="text" name="first_name" placeholder="e.g. Sara" required class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Last Name</label>
+                    <input type="text" name="last_name" placeholder="e.g. K." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Username</label>
+                    <input type="text" name="username" placeholder="sara" required class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">4-Digit PIN</label>
+                    <input type="text" name="pin_code" maxlength="4" pattern="\d{4}" placeholder="4321" required class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Pay Type</label>
+                    <select name="pay_type" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                        <option value="hourly">Hourly</option>
+                        <option value="fixed" disabled>Fixed Salary (Managers only)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Rate / Monthly ($)</label>
+                    <input type="number" step="0.50" name="rate_amount" value="15.00" required class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <input type="checkbox" name="is_manager" class="rounded border-slate-300 dark:border-slate-600 text-indigo-600">
+                        Manager Access
+                    </label>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg text-sm">
+                        + Add Person
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Current Team Directory -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Team Directory ({{ employees.count }})</h2>
+            </div>
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-500 dark:text-slate-400">
+                        <th class="py-3 px-6">Name</th>
+                        <th class="py-3 px-6">Username</th>
+                        <th class="py-3 px-6">Kiosk PIN</th>
+                        <th class="py-3 px-6">Compensation</th>
+                        <th class="py-3 px-6">Permission Level</th>
+                        <th class="py-3 px-6 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                    {% for emp in employees %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="py-3.5 px-6 font-semibold text-slate-800 dark:text-slate-100">{{ emp.user.get_full_name|default:emp.user.username }}</td>
+                        <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400">{{ emp.user.username }}</td>
+                        <td class="py-3.5 px-6 font-mono text-slate-700 dark:text-slate-300">{{ emp.pin_code }}</td>
+                        <td class="py-3.5 px-6 text-slate-700 dark:text-slate-300">
+                            {% if emp.is_manager and emp.pay_type == 'fixed' %}
+                                <span class="px-2 py-0.5 text-xs font-semibold rounded bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">Fixed</span>
+                                ${{ emp.fixed_monthly_salary }}/mo
+                            {% else %}
+                                ${{ emp.default_hourly_rate }}/hr
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6">
+                            {% if emp.is_manager %}
+                                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Manager</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Staff</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 text-right space-x-3">
+                            {% if emp.is_manager %}
+                                <form method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="toggle_pay_type">
+                                    <input type="hidden" name="emp_id" value="{{ emp.id }}">
+                                    <button type="submit" class="text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline">
+                                        {% if emp.pay_type == 'fixed' %}Set Hourly{% else %}Set Fixed{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="POST" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle_manager">
+                                <input type="hidden" name="emp_id" value="{{ emp.id }}">
+                                <button type="submit" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    {% if emp.is_manager %}Demote to Staff{% else %}Promote to Manager{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Roles Management -->
+        <section class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 mb-4">Shift Roles</h2>
+            <div class="flex flex-wrap gap-2 mb-5">
+                {% for role in roles %}
+                    <span class="role-badge px-3 py-1.5 rounded-lg text-white text-xs font-semibold bg-indigo-600" data-color="{{ role.color_hex }}">
+                        {{ role.name }}
+                    </span>
+                {% endfor %}
+            </div>
+            <form method="POST" class="flex flex-wrap gap-3 items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_role">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">New Role Name</label>
+                    <input type="text" name="role_name" placeholder="e.g. Kitchen, Cashier" required class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Badge Color</label>
+                    <input type="color" name="color_hex" value="#8B5CF6" class="h-9 w-16 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-1 cursor-pointer">
+                </div>
+                <button type="submit" class="bg-slate-800 dark:bg-indigo-600 hover:bg-slate-900 dark:hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg text-sm">
+                    + Add Role
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        document.querySelectorAll('.role-badge').forEach(el => {
+            if (el.dataset.color) el.style.backgroundColor = el.dataset.color;
+        });
+
+        const managerCheckbox = document.querySelector('input[name="is_manager"]');
+        const payTypeSelect = document.querySelector('select[name="pay_type"]');
+        const fixedOption = payTypeSelect?.querySelector('option[value="fixed"]');
+
+        function syncPayTypeOptions() {
+            if (!managerCheckbox || !payTypeSelect || !fixedOption) return;
+            const canBeFixed = managerCheckbox.checked;
+            fixedOption.disabled = !canBeFixed;
+            fixedOption.textContent = canBeFixed ? 'Fixed Salary' : 'Fixed Salary (Managers only)';
+            if (!canBeFixed && payTypeSelect.value === 'fixed') {
+                payTypeSelect.value = 'hourly';
+            }
+        }
+
+        managerCheckbox?.addEventListener('change', syncPayTypeOptions);
+        syncPayTypeOptions();
+
+        function toggleShifterTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('shifter_theme', isDark ? 'dark' : 'light');
+        }
+    </script>
+</body>
+</html>
